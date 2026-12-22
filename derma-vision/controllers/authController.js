@@ -8,6 +8,18 @@ exports.registerUser = async (req, res) => {
   try {
     const { name, email, password, phone, allergies, skinCondition } = req.body;
 
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Name, email, and password are required"
+      });
+    }
+
+    if (!process.env.SECRET_KEY) {
+      return res.status(500).json({
+        message: "Server authentication is not configured. Set SECRET_KEY in the backend .env file."
+      });
+    }
+
     // CHECK USER EXISTS
     const userExists = await User.findOne({ email });
 
@@ -66,6 +78,18 @@ exports.registerUser = async (req, res) => {
 exports.loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required"
+      });
+    }
+
+    if (!process.env.SECRET_KEY) {
+      return res.status(500).json({
+        message: "Server authentication is not configured. Set SECRET_KEY in the backend .env file."
+      });
+    }
 
     // CHECK USER
     const user = await User.findOne({ email });

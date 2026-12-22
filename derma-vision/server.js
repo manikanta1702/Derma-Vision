@@ -14,9 +14,7 @@ const chatRoutes = require("./routes/chatRoutes");
 const analysisRoutes = require("./routes/analysisRoutes");
 const lesionRoutes = require("./routes/lesionRoutes");
 
-dotenv.config();
-
-connectDB();
+dotenv.config({ path: path.join(__dirname, ".env") });
 
 const app = express();
 
@@ -24,6 +22,23 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+app.use("/api", async (req, res, next) => {
+  if (connectDB.isDBConnected()) {
+    return next();
+  }
+
+  try {
+    await connectDB.ensureDBConnected();
+    next();
+  } catch (error) {
+    res.status(503).json({
+      success: false,
+      message: error.message,
+      error: "Database unavailable"
+    });
+  }
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/predict", predictRoutes);
